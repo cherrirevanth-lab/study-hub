@@ -4,8 +4,8 @@ import { Inter } from 'next/font/google'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Study Hub',
-  description: 'Class notes and mock tests',
+  title: 'StudyHub — Class Notes & Mock Tests',
+  description: 'Read class notes chapter by chapter and take mock tests. Track your scores and revisits.',
 }
 
 export default function RootLayout({
@@ -17,10 +17,10 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#2563eb" />
+        <meta name="theme-color" content="#4f46e5" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
-      <body className={inter.className}>{children}</body>
+      <body className={`${inter.className} bg-slate-50 text-slate-900`}>{children}</body>
     </html>
   )
 }

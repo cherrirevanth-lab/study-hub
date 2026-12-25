@@ -3,6 +3,14 @@
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@/lib/supabase/browser'
 import { useParams, useRouter } from 'next/navigation'
+import {
+  AlertIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  AwardIcon,
+  CheckIcon,
+  ClipboardCheckIcon,
+} from '@/components/icons'
 
 export default function TestPlayer() {
   const params = useParams()
@@ -29,7 +37,14 @@ export default function TestPlayer() {
   }, [params.id])
 
   if (!questions.length) {
-    return <div className="max-w-md mx-auto p-6">Loading test…</div>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-6">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 font-semibold text-slate-700 shadow-sm">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-violet-200 border-t-violet-600" />
+          Loading test…
+        </div>
+      </div>
+    )
   }
 
   const computedScore = Object.entries(answers).filter(([k, v]) => {
@@ -38,85 +53,148 @@ export default function TestPlayer() {
   }).length
 
   if (submitted) {
+    const pct = Math.round((score / questions.length) * 100)
     return (
-      <div className="max-w-md mx-auto p-6 bg-white rounded shadow">
-        <h1 className="text-2xl font-bold mb-4">Test Complete</h1>
-        <p className="text-xl mb-6">Score: {score} / {questions.length}</p>
-        <button
-          onClick={() => router.push('/tests')}
-          className="w-full bg-blue-600 text-white py-2 rounded"
-        >
-          Back to tests
-        </button>
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 px-4 py-10">
+        <div className="mx-auto max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 text-center shadow-[0_20px_50px_-12px_rgba(124,58,237,0.25)]">
+          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow-lg shadow-amber-200">
+            <AwardIcon className="h-10 w-10" />
+          </span>
+          <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">Test Complete</h1>
+          <p className="mt-1 text-slate-500">Here is how you did:</p>
+          <p className="mt-4 text-5xl font-extrabold tracking-tight">
+            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{score}</span>
+            <span className="text-2xl text-slate-400"> / {questions.length}</span>
+          </p>
+          <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <p className="mt-2 text-sm font-semibold text-slate-500">{pct}% correct</p>
+          <button
+            onClick={() => router.push('/tests')}
+            className="mt-6 w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 py-3 font-bold text-white shadow-lg shadow-violet-200 transition hover:from-violet-500 hover:to-indigo-500 active:scale-[0.99]"
+          >
+            Back to tests
+          </button>
+        </div>
       </div>
     )
   }
 
   const q = questions[current]
+  const progress = ((current + 1) / questions.length) * 100
+
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="mb-4 text-sm text-gray-600">
-        Question {current + 1} of {questions.length}
-      </div>
-      <h2 className="text-xl font-bold mb-4">{q.question}</h2>
-      <div className="space-y-3">
-        {['A', 'B', 'C', 'D'].map((opt) => {
-          const val = q[`option_${opt.toLowerCase()}`]
-          const checked = answers[q.id] === opt
-          return (
-            <label
-              key={opt}
-              className="cursor-pointer block p-3 border border-gray-300 rounded hover:bg-blue-50"
-            >
-              <input
-                type="radio"
-                name="q"
-                value={opt}
-                checked={checked}
-                onChange={() =>
-                  setAnswers({ ...answers, [q.id]: opt })
-                }
-                className="mr-2"
-              />
-              {opt}. {val}
-            </label>
-          )
-        })}
-      </div>
-      <div className="mt-6 flex gap-3">
-        {current > 0 && (
-          <button
-            onClick={() => setCurrent((c) => c - 1)}
-            className="px-4 py-2 border border-gray-300 rounded"
-          >
-            Previous
-          </button>
-        )}
-        {current < questions.length - 1 ? (
-          <button
-            onClick={() => setCurrent((c) => c + 1)}
-            className="px-4 py-2 bg-blue-600 text-white rounded"
-          >
-            Next
-          </button>
-        ) : (
-          <button
-            onClick={async () => {
-              setScore(computedScore)
-              await supabase.from('test_attempts').insert({
-                user_id: user!.id,
-                test_id: params.id,
-                score: computedScore,
-                total_questions: questions.length,
-              })
-              setSubmitted(true)
-            }}
-            className="px-4 py-2 bg-green-600 text-white rounded"
-          >
-            Submit
-          </button>
-        )}
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50">
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
+        <button
+          onClick={() => router.push('/tests')}
+          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98]"
+        >
+          <ArrowLeftIcon className="h-4 w-4" /> All tests
+        </button>
+
+        <div className="mt-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_10px_40px_-12px_rgba(15,23,42,0.12)] sm:p-8">
+          <div className="flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-violet-600">
+              <ClipboardCheckIcon className="h-5 w-5" />
+              Question {current + 1} of {questions.length}
+            </span>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+              {Math.round(progress)}%
+            </span>
+          </div>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <h2 className="mt-6 text-xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-2xl">{q.question}</h2>
+
+          <div className="mt-6 space-y-3">
+            {['A', 'B', 'C', 'D'].map((opt) => {
+              const val = q[`option_${opt.toLowerCase()}`]
+              const checked = answers[q.id] === opt
+              return (
+                <label
+                  key={opt}
+                  className={`group flex cursor-pointer items-center gap-3.5 rounded-2xl border-2 p-4 transition active:scale-[0.99] ${
+                    checked
+                      ? 'border-violet-600 bg-violet-50 shadow-[0_8px_20px_-8px_rgba(124,58,237,0.5)]'
+                      : 'border-slate-200 bg-white hover:border-violet-200 hover:bg-violet-50/50'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="q"
+                    value={opt}
+                    checked={checked}
+                    onChange={() => setAnswers({ ...answers, [q.id]: opt })}
+                    className="sr-only"
+                  />
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold transition ${
+                      checked ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-violet-100 group-hover:text-violet-700'
+                    }`}
+                  >
+                    {checked ? <CheckIcon className="h-4 w-4" /> : opt}
+                  </span>
+                  <span className={`font-medium ${checked ? 'text-violet-900' : 'text-slate-700'}`}>{val}</span>
+                </label>
+              )
+            })}
+          </div>
+
+          {!answers[q.id] && (
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-400">
+              <AlertIcon className="h-3.5 w-3.5" /> Pick an answer to continue — you can change it before submitting.
+            </p>
+          )}
+
+          <div className="mt-7 flex gap-3">
+            {current > 0 ? (
+              <button
+                onClick={() => setCurrent((c) => c - 1)}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98]"
+              >
+                <ArrowLeftIcon className="h-4 w-4" /> Previous
+              </button>
+            ) : (
+              <span />
+            )}
+            {current < questions.length - 1 ? (
+              <button
+                onClick={() => setCurrent((c) => c + 1)}
+                disabled={!answers[q.id]}
+                className="ml-auto inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-3 font-bold text-white shadow-lg shadow-violet-200 transition hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+              >
+                Next <ArrowRightIcon className="h-4 w-4" />
+              </button>
+            ) : (
+              <button
+                onClick={async () => {
+                  setScore(computedScore)
+                  await supabase.from('test_attempts').insert({
+                    user_id: user!.id,
+                    test_id: params.id,
+                    score: computedScore,
+                    total_questions: questions.length,
+                  })
+                  setSubmitted(true)
+                }}
+                className="ml-auto inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 font-bold text-white shadow-lg shadow-emerald-200 transition hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98]"
+              >
+                <CheckIcon className="h-4 w-4" /> Submit test
+              </button>
+            )}
+          </div>
+        </div>
+      </main>
     </div>
   )
 }
