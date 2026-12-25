@@ -43,7 +43,7 @@ export default async function Home() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <p className="text-sm font-bold uppercase tracking-widest text-indigo-600">Good to see you, {firstName}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          What do you want to do <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">today?</span>
+          Prepare for <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">NCIE Exam</span>
         </h1>
         <p className="mt-2 max-w-xl text-slate-500">Revise a chapter, or test yourself with a mock test. Your scores and revisits are saved automatically.</p>
 
