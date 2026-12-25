@@ -36,6 +36,19 @@ export default function TestPlayer() {
     })()
   }, [params.id])
 
+  // Switching apps/tabs (or minimizing) discards progress — test restarts at Question 1
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        setAnswers({})
+        setCurrent(0)
+        setSubmitted(false)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [])
+
   if (!questions.length) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-6">
@@ -79,6 +92,37 @@ export default function TestPlayer() {
           >
             Back to tests
           </button>
+        </div>
+
+        <div className="mx-auto mt-6 max-w-2xl space-y-3 pb-4">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Review answers &amp; explanations</h2>
+          {questions.map((qq: any, idx: number) => {
+            const your = answers[qq.id]
+            const correctText = qq[`option_${qq.correct_option?.toLowerCase()}`]
+            const yourText = your ? qq[`option_${your.toLowerCase()}`] : 'Not answered'
+            const isRight = your === qq.correct_option
+            return (
+              <div
+                key={qq.id}
+                className={`rounded-2xl border bg-white p-5 shadow-sm ${isRight ? 'border-emerald-200' : 'border-red-200'}`}
+              >
+                <p className="font-bold text-slate-900">
+                  Q{idx + 1}. {qq.question}
+                </p>
+                <p className={`mt-2 text-sm font-semibold ${isRight ? 'text-emerald-700' : 'text-red-600'}`}>
+                  Your answer: {your ? `${your}. ` : ''}{yourText} {isRight ? '✓' : '✗'}
+                </p>
+                {!isRight && (
+                  <p className="mt-1 text-sm font-semibold text-emerald-700">
+                    Correct answer: {qq.correct_option}. {correctText}
+                  </p>
+                )}
+                {qq.explanation && (
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{qq.explanation}</p>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
     )
@@ -150,11 +194,12 @@ export default function TestPlayer() {
             })}
           </div>
 
-          {!answers[q.id] && (
-            <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-400">
-              <AlertIcon className="h-3.5 w-3.5" /> Pick an answer to continue — you can change it before submitting.
-            </p>
-          )}
+          <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-400">
+            <AlertIcon className="h-3.5 w-3.5 shrink-0" />
+            {answers[q.id]
+              ? 'You can change your answer before submitting. Switching apps resets this test to Question 1.'
+              : 'Pick an answer to continue — you can change it before submitting. Switching apps resets this test to Question 1.'}
+          </p>
 
           <div className="mt-7 flex gap-3">
             {current > 0 ? (
