@@ -1,19 +1,21 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import SignOutButton from './SignOutButton'
 
 export default async function Home() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const admin = user.email === 'revanthcherri@gmail.com'
-
   return (
     <div className="min-h-screen bg-gray-100 p-6">
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">Study Hub</h1>
-          <div className="text-sm text-gray-600">{user.email}</div>
+          <div className="flex items-center gap-4">
+            <div className="text-sm text-gray-600">{user.email}</div>
+            <SignOutButton />
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">
@@ -32,12 +34,6 @@ export default async function Home() {
             <p className="text-gray-600">Take tests and check your score</p>
           </a>
         </div>
-
-        {admin && (
-          <div className="border-t pt-4 mt-8 text-xs text-gray-500">
-            Admin panel: <a href="/admin" className="text-blue-600 hover:underline">/admin</a> (direct link only)
-          </div>
-        )}
       </div>
     </div>
   )
