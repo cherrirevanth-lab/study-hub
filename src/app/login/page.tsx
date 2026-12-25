@@ -16,15 +16,22 @@ export default function Login() {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     })
-    setLoading(false)
     if (error) {
+      setLoading(false)
       setError(error.message)
       return
     }
+    // Backfill profile row for users created before profiles existed
+    if (data.user) {
+      await supabase
+        .from('profiles')
+        .upsert({ id: data.user.id, email }, { onConflict: 'id', ignoreDuplicates: true })
+    }
+    setLoading(false)
     router.push('/home')
   }
 

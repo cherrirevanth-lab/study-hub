@@ -14,7 +14,7 @@ export default async function Admin() {
   const { data: profiles } = await supabase.from('profiles').select('*')
   const { data: attempts } = await supabase
     .from('test_attempts')
-    .select('*, profiles(email)')
+    .select('user_id, test_id, score, total_questions, completed_at')
   const { data: visits } = await supabase.from('lesson_visits').select('*')
 
   // Aggregate revisit count per user
@@ -55,8 +55,7 @@ export default async function Admin() {
           <tbody>
             {(profiles || []).map((p: any) => {
               const userAttempts =
-                attempts?.filter((a: any) => a.profiles?.email === p.email) ||
-                []
+                attempts?.filter((a: any) => a.user_id === p.id) || []
               const best =
                 userAttempts.length > 0
                   ? Math.max(...userAttempts.map((a: any) => a.score))

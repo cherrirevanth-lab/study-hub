@@ -16,15 +16,22 @@ export default function Signup() {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
     })
-    setLoading(false)
     if (error) {
+      setLoading(false)
       setError(error.message)
       return
     }
+    // Ensure a profile row exists so the admin panel can list this student
+    if (data.user) {
+      await supabase
+        .from('profiles')
+        .upsert({ id: data.user.id, email }, { onConflict: 'id', ignoreDuplicates: true })
+    }
+    setLoading(false)
     router.push('/home')
   }
 
