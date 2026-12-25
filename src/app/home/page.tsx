@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import SignOutButton from './SignOutButton'
+import ShareFooter from '@/components/ShareFooter'
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -94,6 +95,8 @@ export default async function Home() {
         </div>
 
         <p className="mt-8 text-center text-xs text-slate-400">Tip: bookmark this page — you will stay signed in on this device.</p>
+
+        <ShareFooter />
       </main>
     </div>
   )

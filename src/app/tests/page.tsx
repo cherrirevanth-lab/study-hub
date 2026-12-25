@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { ArrowLeftIcon, ArrowRightIcon, ClipboardCheckIcon } from '@/components/icons'
+import ShareFooter from '@/components/ShareFooter'
 
 export default async function Tests() {
   const supabase = await createClient()
@@ -73,6 +74,8 @@ export default async function Tests() {
             </section>
           ))
         )}
+
+        <ShareFooter />
       </main>
     </div>
   )
